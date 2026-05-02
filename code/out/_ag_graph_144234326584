@@ -1,0 +1,16 @@
+digraph MergedAttackGraph {
+	graph [fontname="Malgun Gothic" nodesep=0.45 rankdir=LR ranksep=0.75 splines=true]
+	node [fixedsize=true fontname="Malgun Gothic" fontsize=12 height=1.8 style=filled width=1.8]
+	edge [color=black fontname="Malgun Gothic" fontsize=10]
+	"3fa9915a-486c-4d3d-b246-1d38c2f6e586" [label=<<B><FONT POINT-SIZE='12'>Gateway</FONT></B><BR/><FONT POINT-SIZE='9'>Through</FONT>> fillcolor=orange shape=circle]
+	"6fcd03b4-7101-49f4-8915-c1bb9349e6de" [label=<<B><FONT POINT-SIZE='12'>TCU</FONT></B><BR/><FONT POINT-SIZE='9'>In</FONT>> fillcolor=lightgreen shape=circle]
+	"84a780e4-1782-4f47-89c6-4a7784d26a91" [label=<<B><FONT POINT-SIZE='12'>Smart Phone</FONT></B><BR/><FONT POINT-SIZE='9'>Entry</FONT>> fillcolor=lightgrey shape=box]
+	"a8820ccf-1189-4a07-9f83-eff024c2f212" [label=<<B><FONT POINT-SIZE='12'>Door</FONT></B><BR/><FONT POINT-SIZE='9'>Out</FONT>> fillcolor=red shape=circle]
+	"d0670c30-af48-41b5-97fa-74bd9e49efb6" [label=<<B><FONT POINT-SIZE='12'>Telematics<BR/>Server</FONT></B><BR/><FONT POINT-SIZE='9'>Entry</FONT>> fillcolor=lightgrey shape=cylinder]
+	"dd03bf0c-89d6-423a-84bb-18753c23b416" [label=<<B><FONT POINT-SIZE='12'>Body Control<BR/>Module (BCM)</FONT></B><BR/><FONT POINT-SIZE='9'>Through</FONT>> fillcolor=orange shape=circle]
+	"84a780e4-1782-4f47-89c6-4a7784d26a91" -> "6fcd03b4-7101-49f4-8915-c1bb9349e6de" [label="Call/SMS"]
+	"3fa9915a-486c-4d3d-b246-1d38c2f6e586" -> "dd03bf0c-89d6-423a-84bb-18753c23b416" [label="B-CAN data"]
+	"d0670c30-af48-41b5-97fa-74bd9e49efb6" -> "6fcd03b4-7101-49f4-8915-c1bb9349e6de" [label="Telematic data"]
+	"dd03bf0c-89d6-423a-84bb-18753c23b416" -> "a8820ccf-1189-4a07-9f83-eff024c2f212" [label="Lock / Unlock operation"]
+	"6fcd03b4-7101-49f4-8915-c1bb9349e6de" -> "3fa9915a-486c-4d3d-b246-1d38c2f6e586" [label=CAN]
+}

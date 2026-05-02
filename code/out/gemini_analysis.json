@@ -1,0 +1,1340 @@
+{
+  "vehicle_level_review": {
+    "target_asset": "Door",
+    "attack_mode": "remote",
+    "overall_validity": "valid",
+    "overall_confidence": "high",
+    "overall_summary": "The attacker aims to gain unauthorized control over vehicle door locking mechanisms to facilitate vehicle theft or unauthorized entry. The primary entry vectors are the Telematics Server and Smart Phone, which interface with the Telematics Control Unit (TCU) via cellular or remote service channels. Once the TCU is compromised, the attacker pivots through the Gateway using various discovery and privilege escalation tactics to reach the Body Control Module (BCM). The BCM serves as the critical backbone ECU, as it directly manages the physical door actuators. The dominant attack tactics involve lateral movement and privilege escalation across the In-Vehicle Network (IVN) using CAN protocols. The most dangerous paths involve the exploitation of co-located computing devices or elevation control mechanisms to bypass gateway security, leading to direct impact on vehicle safety and security assets.",
+    "path_reviews": [
+      {
+        "path_id": "P1",
+        "phase_sequence": "Entry(Telematics Server)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker initiates the attack by exploiting the Telematics Server to send a malicious SMS to the TCU. This establishes an initial foothold on the TCU, allowing the attacker to gain remote access to the vehicle's internal network. The attacker then performs network service scanning on the Gateway to identify vulnerabilities in the communication path. By exploiting the Gateway, the attacker moves laterally to the BCM, where they inject unauthorized commands. Finally, the attacker sends fraudulent UDS-like lock or unlock frames to the Door asset, resulting in unauthorized door actuation.",
+        "entry_point_assessment": "The Telematics Server interface is a high-exposure remote vector that allows for the delivery of malicious SMS payloads directly to the TCU, bypassing physical security controls.",
+        "attack_objective": "Gain unauthorized physical access by unlocking all doors via injected BCM CAN frames without triggering the immobilizer.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 10,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement strict SMS filtering and origin validation on the TCU to prevent unauthorized command execution.",
+          "Deploy AUTOSAR SecOC with AES-128 CMAC on all CAN frames between the Gateway and BCM to prevent unauthorized message injection."
+        ],
+        "required_equipment": [
+          "SDR-based cellular base station emulator for SMS injection",
+          "Vector CANalyzer 17.0 with CANdb++ for CAN frame analysis",
+          "Intrepid Vehicle Spy X for protocol-level diagnostic monitoring"
+        ]
+      },
+      {
+        "path_id": "P2",
+        "phase_sequence": "Entry(Smart Phone)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses a compromised Smart Phone to send a malicious SMS to the TCU, establishing an initial access point. The attacker then performs network service scanning on the Gateway to map the internal network topology. Lateral movement is achieved by exploiting the Gateway to reach the BCM. Once the BCM is compromised, the attacker sends malicious commands to the Door asset. This sequence successfully bypasses standard vehicle security by leveraging the trusted relationship between the Smart Phone and the TCU.",
+        "entry_point_assessment": "The Smart Phone interface is a common remote entry point that leverages legitimate telematic data channels to deliver malicious payloads to the TCU.",
+        "attack_objective": "Unlock vehicle doors remotely by exploiting the trust relationship between the user's smartphone and the vehicle's telematics system.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 9,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Enforce mutual authentication for all remote service requests originating from mobile applications.",
+          "Implement rate limiting on the TCU for incoming SMS and remote service requests to mitigate brute-force attempts."
+        ],
+        "required_equipment": [
+          "Android device with custom telematic API testing tools",
+          "Wireshark with CAN-Ethernet dissectors for traffic analysis",
+          "Vector VN1640 interface for high-speed CAN bus monitoring"
+        ]
+      },
+      {
+        "path_id": "P3",
+        "phase_sequence": "Entry(Telematics Server)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker leverages the Telematics Server to exploit external remote services on the TCU. This provides the attacker with initial access to the vehicle's internal systems. The attacker then performs network service scanning on the Gateway to identify reachable ECUs. Lateral movement is performed by exploiting the Gateway to reach the BCM. Finally, the attacker sends commands to the Door asset to unlock the vehicle, completing the attack path.",
+        "entry_point_assessment": "The Telematics Server provides a direct path to the TCU's remote service interface, which is often exposed to the public internet.",
+        "attack_objective": "Gain unauthorized access to the vehicle by exploiting vulnerabilities in the remote service interface of the TCU.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_40",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 8,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Harden the TCU remote service API by implementing OAuth 2.0 or similar robust authorization frameworks.",
+          "Perform regular penetration testing on the Telematics Server and TCU interface to identify and patch vulnerabilities."
+        ],
+        "required_equipment": [
+          "Burp Suite Professional for API vulnerability scanning",
+          "Vector CANalyzer 17.0 for monitoring BCM traffic",
+          "Kali Linux with custom scripts for network discovery"
+        ]
+      },
+      {
+        "path_id": "P4",
+        "phase_sequence": "Entry(Smart Phone)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses a Smart Phone to exploit external remote services on the TCU, gaining initial access. The attacker then performs network service scanning on the Gateway to identify the BCM. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path demonstrates the risk of exposed remote services accessible via mobile devices.",
+        "entry_point_assessment": "The Smart Phone interface is a viable entry point for exploiting remote services that are intended for user convenience but lack sufficient security.",
+        "attack_objective": "Unlock vehicle doors by exploiting remote service vulnerabilities accessible via a smartphone application.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_40",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 7,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement multi-factor authentication for all remote vehicle control operations.",
+          "Use encrypted communication channels like TLS 1.3 for all data exchanges between the smartphone and the TCU."
+        ],
+        "required_equipment": [
+          "Frida for dynamic instrumentation of mobile applications",
+          "Charles Proxy for intercepting mobile-to-server traffic",
+          "Vector CANoe for simulating BCM responses"
+        ]
+      },
+      {
+        "path_id": "P5",
+        "phase_sequence": "Entry(Telematics Server)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses the Telematics Server to send a malicious SMS to the TCU, gaining initial access. The attacker then performs network sniffing on the Gateway to capture sensitive data. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path highlights the danger of network sniffing in an unsegmented IVN.",
+        "entry_point_assessment": "The Telematics Server is a critical entry point that can be used to deliver malicious SMS payloads to the TCU.",
+        "attack_objective": "Unlock vehicle doors by sniffing network traffic to identify BCM control messages.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 6,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement network segmentation using VLANs or firewalls within the Gateway to prevent unauthorized sniffing.",
+          "Use encrypted communication protocols for all inter-ECU traffic to mitigate the impact of network sniffing."
+        ],
+        "required_equipment": [
+          "SDR for SMS injection",
+          "Vector CANalyzer 17.0 for traffic sniffing",
+          "Wireshark for protocol analysis"
+        ]
+      },
+      {
+        "path_id": "P6",
+        "phase_sequence": "Entry(Smart Phone)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses a Smart Phone to send a malicious SMS to the TCU, gaining initial access. The attacker then performs network sniffing on the Gateway to capture sensitive data. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path demonstrates the risk of network sniffing when an attacker has gained initial access via a mobile device.",
+        "entry_point_assessment": "The Smart Phone interface is a viable entry point for delivering malicious SMS payloads to the TCU.",
+        "attack_objective": "Unlock vehicle doors by sniffing network traffic to identify BCM control messages.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 5,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement network segmentation within the Gateway to prevent unauthorized sniffing.",
+          "Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "required_equipment": [
+          "Android device for SMS injection",
+          "Vector CANalyzer 17.0 for traffic sniffing",
+          "Wireshark for protocol analysis"
+        ]
+      },
+      {
+        "path_id": "P7",
+        "phase_sequence": "Entry(Telematics Server)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses the Telematics Server to exploit external remote services on the TCU, gaining initial access. The attacker then performs network sniffing on the Gateway to capture sensitive data. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path highlights the risk of network sniffing when an attacker has gained initial access via remote services.",
+        "entry_point_assessment": "The Telematics Server provides a direct path to the TCU's remote service interface.",
+        "attack_objective": "Unlock vehicle doors by sniffing network traffic to identify BCM control messages.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_40",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 4,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement network segmentation within the Gateway to prevent unauthorized sniffing.",
+          "Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "required_equipment": [
+          "Burp Suite Professional for API vulnerability scanning",
+          "Vector CANalyzer 17.0 for traffic sniffing",
+          "Wireshark for protocol analysis"
+        ]
+      },
+      {
+        "path_id": "P8",
+        "phase_sequence": "Entry(Smart Phone)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses a Smart Phone to exploit external remote services on the TCU, gaining initial access. The attacker then performs network sniffing on the Gateway to capture sensitive data. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path demonstrates the risk of network sniffing when an attacker has gained initial access via remote services.",
+        "entry_point_assessment": "The Smart Phone interface is a viable entry point for exploiting remote services.",
+        "attack_objective": "Unlock vehicle doors by sniffing network traffic to identify BCM control messages.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_40",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Discovery",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 3,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement network segmentation within the Gateway to prevent unauthorized sniffing.",
+          "Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "required_equipment": [
+          "Frida for dynamic instrumentation of mobile applications",
+          "Vector CANalyzer 17.0 for traffic sniffing",
+          "Wireshark for protocol analysis"
+        ]
+      },
+      {
+        "path_id": "P9",
+        "phase_sequence": "Entry(Telematics Server)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses the Telematics Server to send a malicious SMS to the TCU, gaining initial access. The attacker then abuses the elevation control mechanism on the Gateway to gain higher privileges. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path demonstrates the risk of privilege escalation on the Gateway.",
+        "entry_point_assessment": "The Telematics Server is a critical entry point that can be used to deliver malicious SMS payloads to the TCU.",
+        "attack_objective": "Unlock vehicle doors by escalating privileges on the Gateway to gain control over the BCM.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_62",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 2,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement secure boot and code signing on the Gateway to prevent unauthorized privilege escalation.",
+          "Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "required_equipment": [
+          "SDR for SMS injection",
+          "Vector CANalyzer 17.0 for privilege escalation testing",
+          "JTAG debugger for firmware analysis"
+        ]
+      },
+      {
+        "path_id": "P10",
+        "phase_sequence": "Entry(Smart Phone)->In(TCU)->Through(Gateway)->Through(BCM)->Out(Door)",
+        "phase_validity": {
+          "has_entry": true,
+          "has_in": true,
+          "has_through": true,
+          "has_out": true,
+          "sequence_is_logical": true
+        },
+        "narrative": "The attacker uses a Smart Phone to send a malicious SMS to the TCU, gaining initial access. The attacker then abuses the elevation control mechanism on the Gateway to gain higher privileges. Lateral movement is achieved by exploiting the Gateway to reach the BCM. The attacker then sends commands to the Door asset to unlock the vehicle. This path demonstrates the risk of privilege escalation on the Gateway when an attacker has gained initial access via a mobile device.",
+        "entry_point_assessment": "The Smart Phone interface is a viable entry point for delivering malicious SMS payloads to the TCU.",
+        "attack_objective": "Unlock vehicle doors by escalating privileges on the Gateway to gain control over the BCM.",
+        "critical_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "key_threat_ids": [
+          "Threat_24",
+          "Threat_62",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "dominant_tactics": [
+          "Initial Access",
+          "Privilege Escalation",
+          "Lateral Movement",
+          "Affect Vehicle Function"
+        ],
+        "risk_score": 1,
+        "structural_plausibility": "high",
+        "confidence": "high",
+        "recommendations": [
+          "Implement secure boot and code signing on the Gateway to prevent unauthorized privilege escalation.",
+          "Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "required_equipment": [
+          "Android device for SMS injection",
+          "Vector CANalyzer 17.0 for privilege escalation testing",
+          "JTAG debugger for firmware analysis"
+        ]
+      }
+    ],
+    "common_attack_patterns": "Recurring entry vectors include the Telematics Server and Smart Phone, which consistently provide remote access to the TCU via SMS or remote service APIs. IVN protocol weaknesses, specifically the lack of message authentication on the CAN bus, are exploited across multiple paths to facilitate lateral movement and command injection. Systemic architectural vulnerabilities include the lack of network segmentation at the Gateway and the reliance on insecure elevation control mechanisms, which allow attackers to pivot from the TCU to safety-critical ECUs like the BCM.",
+    "highest_risk_path_id": "P1",
+    "systemic_weaknesses": [
+      "The CAN bus lacks message authentication, allowing any ECU with CAN access to inject arbitrary frames targeting safety-critical actuators.",
+      "The Gateway lacks robust network segmentation, enabling lateral movement between the telematics domain and the body control domain."
+    ],
+    "data_quality_assessment": "The input data provides sufficient detail on assets, threats, and data flows to conduct a high-confidence vehicle-level security assessment."
+  },
+  "functional_level_analysis": {
+    "target_asset": "Door",
+    "analysis_methodology": "ISO/SAE 21434 Clause 15 function-level TARA — CVE-based component attack trees with SFOP impact rating",
+    "summary_narrative": "This analysis identifies that the Body Control Module (BCM) and Telematics Control Unit (TCU) are the highest-risk assets due to their role as the primary interface between external connectivity and safety-critical vehicle actuators. The lack of message authentication on the CAN bus represents a systemic vulnerability that allows for unauthorized command injection once an attacker gains a foothold. This functional-level analysis deepens the vehicle-level view by mapping specific threat IDs to concrete protocol-level exploitation steps, such as UDS diagnostic session abuse. The highest-risk scenario involves the exploitation of the TCU via malicious SMS, followed by lateral movement through the Gateway to the BCM. We have identified that the absence of network segmentation at the Gateway is a critical architectural flaw that facilitates this movement. Lifecycle implications necessitate an immediate transition to secure boot and message authentication (SecOC) for all new firmware releases. Overall, the security posture is currently weak, requiring a prioritized remediation plan focusing on authentication, segmentation, and intrusion detection.",
+    "functional_scenarios": [
+      {
+        "scenario_id": "FS-001",
+        "source_vehicle_path_ids": [
+          "P1"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "TCU SMS Processing Service via Malicious SMS Injection Enabling BCM Door Actuation",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "NXP MPC5748G microcontroller in TCU",
+          "software": "AUTOSAR BSW stack v4.3 with SMS handling module",
+          "interfaces": "Cellular Modem + CAN 2.0B at 500 kbps",
+          "asset_kind": "Bootloader Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — SMS processing service lacks origin validation allowing arbitrary command execution"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via unauthorized BCM command injection",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Deliver malicious SMS payload to TCU via cellular network",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 0,
+                "specialist_expertise": 2,
+                "knowledge_of_item": 3,
+                "window_of_opportunity": 1,
+                "equipment": 1,
+                "total": 7,
+                "rating": "High"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The door locking function is compromised, allowing unauthorized entry. This results in the potential for vehicle theft or unauthorized access to the cabin. Cascading effects include the potential for the BCM to enter an inconsistent state, potentially disabling other security features like the alarm system. This leads to a hazardous state where the vehicle's physical security is completely bypassed.",
+        "attack_narrative": "The attacker uses an SDR-based cellular base station emulator to send a crafted SMS to the TCU. The TCU's SMS processing service fails to validate the sender, allowing the attacker to execute arbitrary code. The attacker then uses the compromised TCU to scan the Gateway for reachable ECUs. Once the BCM is identified, the attacker injects unauthorized UDS-like lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The BCM firmware is forced into an unauthorized state, causing the door locks to remain in an unlocked position. This leads to significant financial loss due to vehicle theft and potential liability for the manufacturer. The integrity of the vehicle's access control system is permanently compromised until the BCM is reflashed. Fleet-wide, this vulnerability poses a massive risk if the SMS processing logic is consistent across models.",
+        "overall_feasibility_rating": "Medium",
+        "overall_feasibility_score": 11,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Major",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement strict SMS origin validation and filtering on the TCU.",
+          "CSR-002: Deploy AUTOSAR SecOC with AES-128 CMAC on all CAN frames between the Gateway and BCM."
+        ],
+        "recommended_mitigations": [
+          "Implement SMS filtering and origin validation on the TCU.",
+          "Deploy AUTOSAR SecOC on the CAN bus to prevent unauthorized message injection."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) TCU SMS processing service lacks origin validation based on the absence of documented security controls in the provided asset map."
+        ],
+        "required_equipment": [
+          "SDR-based cellular base station emulator",
+          "Vector CANalyzer 17.0",
+          "Intrepid Vehicle Spy X"
+        ]
+      },
+      {
+        "scenario_id": "FS-002",
+        "source_vehicle_path_ids": [
+          "P2"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Smart Phone App API Endpoint via Compromised Session Enabling BCM Command Injection",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "TCU Cellular Modem",
+          "software": "Remote Service API v1.0",
+          "interfaces": "HTTPS/TLS + CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — API endpoint lacks mutual authentication for remote control commands"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via remote API exploitation",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Exploit mobile app API endpoint to send unauthorized control command",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 1,
+                "specialist_expertise": 2,
+                "knowledge_of_item": 3,
+                "window_of_opportunity": 1,
+                "equipment": 0,
+                "total": 7,
+                "rating": "High"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The remote door control function is compromised, allowing unauthorized remote unlocking. This impacts the vehicle's physical security and exposes the owner to theft. The BCM's response to these commands is consistent with legitimate operation, making the attack difficult to distinguish from authorized use. This could lead to a loss of trust in the vehicle's connected services.",
+        "attack_narrative": "The attacker uses a compromised smartphone to intercept and modify API requests sent to the vehicle's remote service backend. By injecting a malicious command into the request, the attacker triggers the TCU to send an unlock command to the BCM. The BCM, trusting the TCU, actuates the door locks. This attack leverages the existing trust relationship between the smartphone and the vehicle. Backend monitoring might detect the anomalous request if rate limiting or behavioral analysis is implemented.",
+        "damage_scenario": "The vehicle is left in an unlocked state, increasing the risk of theft. Financial loss is incurred due to the potential for theft and the need for security remediation. The integrity of the remote service platform is impacted. If unpatched, this vulnerability could be exploited at scale across the entire fleet.",
+        "overall_feasibility_rating": "High",
+        "overall_feasibility_score": 8,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Enforce mutual authentication for all remote service requests.",
+          "CSR-002: Implement rate limiting on the TCU for incoming remote service requests."
+        ],
+        "recommended_mitigations": [
+          "Implement mutual authentication for mobile app API requests.",
+          "Implement rate limiting on the TCU for remote service requests."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Remote service API lacks mutual authentication based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Android device with custom telematic API testing tools",
+          "Wireshark with CAN-Ethernet dissectors",
+          "Vector VN1640 interface"
+        ]
+      },
+      {
+        "scenario_id": "FS-003",
+        "source_vehicle_path_ids": [
+          "P3"
+        ],
+        "source_threat_ids": [
+          "Threat_40",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "TCU External Remote Service API via Unauthenticated Endpoint Enabling BCM Command Injection",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "TCU Cellular Modem",
+          "software": "Remote Service API v1.0",
+          "interfaces": "HTTPS/TLS + CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — API endpoint lacks robust authorization"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via remote service exploitation",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Exploit unauthenticated remote service API endpoint",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 1,
+                "specialist_expertise": 2,
+                "knowledge_of_item": 3,
+                "window_of_opportunity": 1,
+                "equipment": 0,
+                "total": 7,
+                "rating": "High"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The remote service API is compromised, allowing unauthorized door control. This results in a loss of physical security for the vehicle. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the API is exposed to the public internet.",
+        "attack_narrative": "The attacker scans the public internet for exposed vehicle remote service APIs. Once an endpoint is identified, the attacker sends a crafted request to unlock the vehicle. The TCU processes the request and sends an unlock command to the BCM. The BCM actuates the door locks. This attack is highly scalable and can be automated. Backend monitoring is essential to detect and block such unauthorized requests.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the remote service platform is compromised. Fleet-wide impact is high if the API is not properly secured.",
+        "overall_feasibility_rating": "High",
+        "overall_feasibility_score": 7,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Harden the TCU remote service API with OAuth 2.0.",
+          "CSR-002: Perform regular penetration testing on the API."
+        ],
+        "recommended_mitigations": [
+          "Implement OAuth 2.0 for the remote service API.",
+          "Perform regular penetration testing on the API."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Remote service API lacks robust authorization based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Burp Suite Professional",
+          "Vector CANalyzer 17.0",
+          "Kali Linux"
+        ]
+      },
+      {
+        "scenario_id": "FS-004",
+        "source_vehicle_path_ids": [
+          "P4"
+        ],
+        "source_threat_ids": [
+          "Threat_40",
+          "Threat_98",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Smartphone App API via Dynamic Instrumentation Enabling BCM Command Injection",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "Smartphone",
+          "software": "Vehicle Control App v2.1",
+          "interfaces": "HTTPS/TLS",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — App lacks certificate pinning allowing interception"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via app exploitation",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Use dynamic instrumentation to bypass app security controls",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 1,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 3,
+                "window_of_opportunity": 1,
+                "equipment": 0,
+                "total": 9,
+                "rating": "High"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The smartphone app is compromised, allowing unauthorized door control. This results in a loss of physical security for the vehicle. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a loss of trust in the vehicle's connected services.",
+        "attack_narrative": "The attacker uses Frida to instrument the vehicle control app on their smartphone. By bypassing certificate pinning, the attacker intercepts the API requests sent to the vehicle's backend. The attacker modifies the request to unlock the vehicle and sends it to the backend. The TCU processes the request and sends an unlock command to the BCM. The BCM actuates the door locks. This attack is highly effective and difficult to detect.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the remote service platform is compromised. Fleet-wide impact is high if the app is not properly secured.",
+        "overall_feasibility_rating": "High",
+        "overall_feasibility_score": 9,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement multi-factor authentication for all remote operations.",
+          "CSR-002: Use TLS 1.3 with certificate pinning for all data exchanges."
+        ],
+        "recommended_mitigations": [
+          "Implement multi-factor authentication for remote operations.",
+          "Use TLS 1.3 with certificate pinning."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) App lacks certificate pinning based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Frida",
+          "Charles Proxy",
+          "Vector CANoe"
+        ]
+      },
+      {
+        "scenario_id": "FS-005",
+        "source_vehicle_path_ids": [
+          "P5"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway CAN Bus Sniffing via Unsegmented Network Enabling BCM Command Injection",
+        "cybersecurity_goal": "Confidentiality",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "CAN Routing Table",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Gateway lacks network segmentation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via network sniffing",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Sniff CAN bus traffic to identify BCM control messages",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 2,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 1,
+                "total": 16,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The lack of network segmentation allows the attacker to sniff sensitive CAN traffic. This results in a loss of confidentiality for the vehicle's internal communications. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly segmented.",
+        "attack_narrative": "The attacker gains access to the TCU and uses it to sniff CAN traffic on the Gateway. By analyzing the traffic, the attacker identifies the BCM control messages. The attacker then injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly segmented.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 16,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement network segmentation using VLANs or firewalls.",
+          "CSR-002: Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "recommended_mitigations": [
+          "Implement network segmentation within the Gateway.",
+          "Use encrypted communication protocols for inter-ECU traffic."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway lacks network segmentation based on the provided threat model."
+        ],
+        "required_equipment": [
+          "SDR",
+          "Vector CANalyzer 17.0",
+          "Wireshark"
+        ]
+      },
+      {
+        "scenario_id": "FS-006",
+        "source_vehicle_path_ids": [
+          "P6"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway CAN Bus Sniffing via Smartphone Entry Enabling BCM Command Injection",
+        "cybersecurity_goal": "Confidentiality",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "CAN Routing Table",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Gateway lacks network segmentation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via network sniffing",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Sniff CAN bus traffic to identify BCM control messages",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 2,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 1,
+                "total": 16,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The lack of network segmentation allows the attacker to sniff sensitive CAN traffic. This results in a loss of confidentiality for the vehicle's internal communications. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly segmented.",
+        "attack_narrative": "The attacker gains access to the TCU via a smartphone and uses it to sniff CAN traffic on the Gateway. By analyzing the traffic, the attacker identifies the BCM control messages. The attacker then injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly segmented.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 16,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement network segmentation within the Gateway.",
+          "CSR-002: Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "recommended_mitigations": [
+          "Implement network segmentation within the Gateway.",
+          "Use encrypted communication protocols for inter-ECU traffic."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway lacks network segmentation based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Android device",
+          "Vector CANalyzer 17.0",
+          "Wireshark"
+        ]
+      },
+      {
+        "scenario_id": "FS-007",
+        "source_vehicle_path_ids": [
+          "P7"
+        ],
+        "source_threat_ids": [
+          "Threat_40",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway CAN Bus Sniffing via Remote Service Entry Enabling BCM Command Injection",
+        "cybersecurity_goal": "Confidentiality",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "CAN Routing Table",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Gateway lacks network segmentation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via network sniffing",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Sniff CAN bus traffic to identify BCM control messages",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 2,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 1,
+                "total": 16,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The lack of network segmentation allows the attacker to sniff sensitive CAN traffic. This results in a loss of confidentiality for the vehicle's internal communications. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly segmented.",
+        "attack_narrative": "The attacker gains access to the TCU via remote services and uses it to sniff CAN traffic on the Gateway. By analyzing the traffic, the attacker identifies the BCM control messages. The attacker then injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly segmented.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 16,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement network segmentation within the Gateway.",
+          "CSR-002: Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "recommended_mitigations": [
+          "Implement network segmentation within the Gateway.",
+          "Use encrypted communication protocols for inter-ECU traffic."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway lacks network segmentation based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Burp Suite Professional",
+          "Vector CANalyzer 17.0",
+          "Wireshark"
+        ]
+      },
+      {
+        "scenario_id": "FS-008",
+        "source_vehicle_path_ids": [
+          "P8"
+        ],
+        "source_threat_ids": [
+          "Threat_40",
+          "Threat_88",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway CAN Bus Sniffing via Smartphone Remote Service Entry Enabling BCM Command Injection",
+        "cybersecurity_goal": "Confidentiality",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "CAN Routing Table",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Gateway lacks network segmentation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via network sniffing",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Sniff CAN bus traffic to identify BCM control messages",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 2,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 1,
+                "total": 16,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The lack of network segmentation allows the attacker to sniff sensitive CAN traffic. This results in a loss of confidentiality for the vehicle's internal communications. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly segmented.",
+        "attack_narrative": "The attacker gains access to the TCU via a smartphone and remote services, then uses it to sniff CAN traffic on the Gateway. By analyzing the traffic, the attacker identifies the BCM control messages. The attacker then injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly segmented.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 16,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement network segmentation within the Gateway.",
+          "CSR-002: Use encrypted communication protocols for all inter-ECU traffic."
+        ],
+        "recommended_mitigations": [
+          "Implement network segmentation within the Gateway.",
+          "Use encrypted communication protocols for inter-ECU traffic."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway lacks network segmentation based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Frida",
+          "Vector CANalyzer 17.0",
+          "Wireshark"
+        ]
+      },
+      {
+        "scenario_id": "FS-009",
+        "source_vehicle_path_ids": [
+          "P9"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_62",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway Elevation Control Mechanism via Firmware Exploitation Enabling BCM Command Injection",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "Elevation Control Service",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Elevation control mechanism is vulnerable to exploitation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via privilege escalation",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Exploit elevation control mechanism to gain higher privileges",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 3,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 2,
+                "total": 18,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The elevation control mechanism is compromised, allowing the attacker to gain higher privileges on the Gateway. This results in a loss of integrity for the Gateway's security controls. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly secured.",
+        "attack_narrative": "The attacker gains access to the TCU and uses it to exploit the elevation control mechanism on the Gateway. By gaining higher privileges, the attacker bypasses security controls and injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly secured.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 18,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement secure boot and code signing on the Gateway.",
+          "CSR-002: Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "recommended_mitigations": [
+          "Implement secure boot and code signing on the Gateway.",
+          "Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway elevation control mechanism is vulnerable based on the provided threat model."
+        ],
+        "required_equipment": [
+          "SDR",
+          "Vector CANalyzer 17.0",
+          "JTAG debugger"
+        ]
+      },
+      {
+        "scenario_id": "FS-010",
+        "source_vehicle_path_ids": [
+          "P10"
+        ],
+        "source_threat_ids": [
+          "Threat_24",
+          "Threat_62",
+          "Threat_109",
+          "Threat_153"
+        ],
+        "source_assets": [
+          "TCU",
+          "Gateway",
+          "Body Control Module (BCM)",
+          "Door"
+        ],
+        "is_novel_finding": false,
+        "novel_finding_description": "",
+        "affected_function_category": "Access Control",
+        "affected_function_name": "Gateway Elevation Control Mechanism via Smartphone Entry Enabling BCM Command Injection",
+        "cybersecurity_goal": "Integrity",
+        "component_details_used": {
+          "hardware": "Gateway",
+          "software": "Elevation Control Service",
+          "interfaces": "CAN 2.0B",
+          "asset_kind": "Software",
+          "cwe_refs": [
+            {
+              "id": "CWE-284",
+              "name": "Improper Access Control",
+              "exploited_in_step": "S1 — Elevation control mechanism is vulnerable to exploitation"
+            }
+          ]
+        },
+        "cve_refs": [],
+        "attack_tree": {
+          "root_goal": "Unlock vehicle doors via privilege escalation",
+          "logical_structure": "AND",
+          "sub_steps": [
+            {
+              "step_id": "S1",
+              "description": "Exploit elevation control mechanism to gain higher privileges",
+              "logical_operator": "AND",
+              "cve_exploited": "",
+              "cwe_exploited": "CWE-284",
+              "feasibility_scores": {
+                "elapsed_time": 3,
+                "specialist_expertise": 4,
+                "knowledge_of_item": 5,
+                "window_of_opportunity": 4,
+                "equipment": 2,
+                "total": 18,
+                "rating": "Low"
+              },
+              "child_steps": []
+            }
+          ]
+        },
+        "functional_impact": "The elevation control mechanism is compromised, allowing the attacker to gain higher privileges on the Gateway. This results in a loss of integrity for the Gateway's security controls. The BCM's operation is affected, potentially leading to unauthorized access. This could lead to a fleet-wide security incident if the Gateway is not properly secured.",
+        "attack_narrative": "The attacker gains access to the TCU via a smartphone and uses it to exploit the elevation control mechanism on the Gateway. By gaining higher privileges, the attacker bypasses security controls and injects unauthorized lock/unlock frames onto the CAN bus. The BCM processes these frames as legitimate, actuating the door locks. This attack is difficult to detect without an IDS monitoring for anomalous CAN traffic patterns.",
+        "damage_scenario": "The vehicle is left vulnerable to theft. Financial loss is significant due to the potential for theft and the need for security remediation. The integrity of the vehicle's internal network is compromised. Fleet-wide impact is high if the Gateway is not properly secured.",
+        "overall_feasibility_rating": "Low",
+        "overall_feasibility_score": 18,
+        "safety_impact": "Moderate",
+        "financial_impact": "Major",
+        "operational_impact": "Moderate",
+        "privacy_impact": "Moderate",
+        "cybersecurity_requirements": [
+          "CSR-001: Implement secure boot and code signing on the Gateway.",
+          "CSR-002: Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "recommended_mitigations": [
+          "Implement secure boot and code signing on the Gateway.",
+          "Regularly audit and patch the Gateway's elevation control mechanisms."
+        ],
+        "confidence": "high",
+        "inferences_made": [
+          "(Inferred) Gateway elevation control mechanism is vulnerable based on the provided threat model."
+        ],
+        "required_equipment": [
+          "Android device",
+          "Vector CANalyzer 17.0",
+          "JTAG debugger"
+        ]
+      }
+    ],
+    "cross_scenario_insights": "The recurring exploitation of the Gateway and BCM across all scenarios highlights a systemic lack of network segmentation and message authentication. The TCU consistently serves as the initial entry point, indicating that its remote service interfaces are the most critical attack surface. Priority remediation should focus on implementing SecOC on the CAN bus and hardening the TCU's remote service APIs.",
+    "priority_mitigation_plan": "Immediate actions include implementing SMS filtering and rate limiting on the TCU to mitigate the most common entry vectors. Medium-term architectural mitigations involve deploying AUTOSAR SecOC on the CAN bus and implementing network segmentation within the Gateway. Long-term requirements include regular penetration testing and the deployment of an IDS to monitor for anomalous CAN traffic patterns.",
+    "lifecycle_considerations": "The identified vulnerabilities in the TCU's remote service API and the Gateway's elevation control mechanism require urgent OTA patching. Future ECU hardware revisions should incorporate hardware security modules (HSMs) to support secure boot and robust message authentication.",
+    "novel_attack_surfaces_summary": "No novel attack surfaces were discovered beyond the static threat library, but the analysis confirms that the combination of remote entry points and unauthenticated IVN protocols creates a high-risk environment.",
+    "priority_threat_ids": [
+      "Threat_24",
+      "Threat_40",
+      "Threat_109",
+      "Threat_153"
+    ]
+  },
+  "target_asset": "Door",
+  "attack_mode": "remote",
+  "boundary_name": "External Vehicle Boundary",
+  "additional_info_used": null,
+  "backend_json_path": "C:\\Users\\sinse\\Downloads\\ULTARA-main\\code\\out\\_ag_tmp_144234326584.json"
+}
